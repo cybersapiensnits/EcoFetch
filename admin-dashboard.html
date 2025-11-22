@@ -1,0 +1,342 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - EcoFetch</title>
+    
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        
+        <div class="sidebar">
+            <div class="ps-3 pe-3 pt-3">
+                <h5 style="color: white; margin-bottom: 2rem;">
+                    <i class="fas fa-leaf"></i> EcoFetch Admin
+                </h5>
+            </div>
+            <ul class="sidebar-nav">
+                <li><a href="#" onclick="navigateToTab('dashboard'); return false;" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="#" onclick="navigateToTab('pickups'); return false;"><i class="fas fa-list"></i> All Pickups</a></li>
+                <li><a href="#" onclick="navigateToTab('collectors'); return false;"><i class="fas fa-users"></i> Collectors</a></li>
+                <li><a href="#" onclick="navigateToTab('inventory'); return false;"><i class="fas fa-boxes"></i> Inventory</a></li>
+                <li><a href="#" onclick="navigateToTab('analytics'); return false;"><i class="fas fa-chart-bar"></i> Analytics</a></li>
+                <li><a href="#" onclick="adminLogout(); return false;"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+
+        
+        <div class="main-content">
+            
+            <div id="dashboard" class="admin-tab active">
+                <h2 class="mb-4"><i class="fas fa-chart-line"></i> Dashboard Overview</h2>
+                
+                
+                <div class="row mb-5">
+                    <div class="col-md-6 col-lg-3 mb-4">
+                        <div class="stat-card">
+                            <i class="fas fa-calendar" style="font-size: 2.5rem;"></i>
+                            <p style="font-size: 0.9rem; margin-bottom: 0.3rem;">Total Pickups Today</p>
+                            <h3 id="totalPickupsToday">0</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3 mb-4">
+                        <div class="stat-card">
+                            <i class="fas fa-weight" style="font-size: 2.5rem;"></i>
+                            <p style="font-size: 0.9rem; margin-bottom: 0.3rem;">Total Weight Today</p>
+                            <h3 id="totalWeightToday">0</h3>
+                            <p style="font-size: 0.85rem;">kg</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3 mb-4">
+                        <div class="stat-card">
+                            <i class="fas fa-users" style="font-size: 2.5rem;"></i>
+                            <p style="font-size: 0.9rem; margin-bottom: 0.3rem;">Active Collectors</p>
+                            <h3 id="activeCollectors">0</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3 mb-4">
+                        <div class="stat-card">
+                            <i class="fas fa-rupee-sign" style="font-size: 2.5rem;"></i>
+                            <p style="font-size: 0.9rem; margin-bottom: 0.3rem;">Revenue Generated</p>
+                            <h3 id="revenueGenerated">₹0</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row equal-height-row">
+                    <div class="col-lg-6">
+                        <div class="card">
+                            <div class="card-header">Daily Pickups Trend</div>
+                            <div class="card-body">
+                                <canvas id="pickupChart" style="max-height: 300px;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card">
+                            <div class="card-header">E-Waste by Category</div>
+                            <div class="card-body">
+                                <canvas id="wasteChart" style="max-height: 300px;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div id="pickups" class="admin-tab" style="display: none;">
+                <h2 class="mb-4"><i class="fas fa-list"></i> All Pickups</h2>
+                
+                <div class="d-flex gap-2 mb-3">
+                    <input type="text" class="form-control" placeholder="Search Pickup ID..." style="max-width: 300px;">
+                    <button class="btn btn-outline-primary" onclick="exportPickupsCSV()">
+                        <i class="fas fa-download"></i> Export CSV
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Pickup ID</th>
+                                    <th>Date</th>
+                                    <th>Customer</th>
+                                    <th>Collector</th>
+                                    <th>Items</th>
+                                    <th>Weight</th>
+                                    <th>Points</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allPickupsTable">
+                                <tr><td colspan="8" class="text-center py-4">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div id="collectors" class="admin-tab" style="display: none;">
+                <h2 class="mb-4"><i class="fas fa-users"></i> Collector Management</h2>
+                
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>City</th>
+                                    <th>Pickups Today</th>
+                                    <th>Rating</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="collectorsTable">
+                                <tr><td colspan="7" class="text-center py-4">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div id="inventory" class="admin-tab" style="display: none;">
+                <h2 class="mb-4"><i class="fas fa-boxes"></i> Inventory Summary</h2>
+                
+                <div class="row mb-4">
+                    <div class="col-md-4 mb-3">
+                        <div class="card border-danger">
+                            <div class="card-body text-center">
+                                <i class="fas fa-exclamation-triangle" style="font-size: 2.5rem; color: var(--danger); margin-bottom: 1rem;"></i>
+                                <h5>Hazardous Waste (Red)</h5>
+                                <h3 style="color: var(--danger);" id="hazardousWeight">0</h3>
+                                <p>kg - Needs urgent pickup</p>
+                                <button class="btn btn-sm btn-danger">Send to Recycler</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card border-success">
+                            <div class="card-body text-center">
+                                <i class="fas fa-leaf" style="font-size: 2.5rem; color: var(--success); margin-bottom: 1rem;"></i>
+                                <h5>Recyclable Waste (Green)</h5>
+                                <h3 style="color: var(--success);" id="recyclableWeight">0</h3>
+                                <p>kg - Ready for sale</p>
+                                <button class="btn btn-sm btn-success">Send to Recycler</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card border-info">
+                            <div class="card-body text-center">
+                                <i class="fas fa-dollar-sign" style="font-size: 2.5rem; color: var(--accent); margin-bottom: 1rem;"></i>
+                                <h5>Precious Metals (Blue)</h5>
+                                <h3 style="color: var(--accent);" id="preciousWeight">0</h3>
+                                <p>kg - High value</p>
+                                <button class="btn btn-sm btn-info">Send to Recycler</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <strong>Recycler Partners</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="p-3 border rounded">
+                                    <h6>XYZ Recycling Ltd</h6>
+                                    <p style="font-size: 0.9rem;">Specializes in Metals</p>
+                                    <p><strong>Phone:</strong> 98765-43210</p>
+                                    <button class="btn btn-sm btn-primary">Contact</button>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="p-3 border rounded">
+                                    <h6>ABC E-Waste Solutions</h6>
+                                    <p style="font-size: 0.9rem;">Hazardous Material Experts</p>
+                                    <p><strong>Phone:</strong> 98765-54321</p>
+                                    <button class="btn btn-sm btn-primary">Contact</button>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="p-3 border rounded">
+                                    <h6>Green Earth Recyclers</h6>
+                                    <p style="font-size: 0.9rem;">Plastics & Composites</p>
+                                    <p><strong>Phone:</strong> 98765-65432</p>
+                                    <button class="btn btn-sm btn-primary">Contact</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div id="analytics" class="admin-tab" style="display: none;">
+                <h2 class="mb-4"><i class="fas fa-chart-bar"></i> Analytics</h2>
+                
+                <div class="row">
+                    <div class="col-lg-12 mb-4">
+                        <div class="card">
+                            <div class="card-header">Revenue Projection</div>
+                            <div class="card-body">
+                                <canvas id="revenueChart" style="max-height: 300px;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div class="card">
+                            <div class="card-header">Key Metrics</div>
+                            <div class="card-body">
+                                <ul style="list-style: none; padding: 0;">
+                                    <li class="mb-3">
+                                        <strong>Average Pickup Weight:</strong>
+                                        <span class="float-end badge bg-primary">8.5 kg</span>
+                                    </li>
+                                    <li class="mb-3">
+                                        <strong>Avg Points per Pickup:</strong>
+                                        <span class="float-end badge bg-success">125 pts</span>
+                                    </li>
+                                    <li class="mb-3">
+                                        <strong>Pickup Completion Rate:</strong>
+                                        <span class="float-end badge bg-info">87%</span>
+                                    </li>
+                                    <li class="mb-3">
+                                        <strong>Avg Collector Rating:</strong>
+                                        <span class="float-end badge bg-warning">4.7★</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card">
+                            <div class="card-header">System Health</div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <strong>Server Load</strong>
+                                        <span>45%</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-success" style="width: 45%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <strong>Database Usage</strong>
+                                        <span>62%</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-warning" style="width: 62%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <strong>Cache Hit Rate</strong>
+                                        <span>94%</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-success" style="width: 94%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="modal fade" id="collectorProfileModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Collector Profile</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="collectorProfileContent">
+                    
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-warning">Suspend</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
+
